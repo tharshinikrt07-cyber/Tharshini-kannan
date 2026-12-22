@@ -23,7 +23,7 @@ A movement-key press queues a move for all three boxes at their respective delay
 
 ## Time and Scoring
 
-You have 60 seconds to complete a level. The score is the remaining whole seconds multiplied by 10.
+You have 60 seconds to complete a level. Your score is `max(0, ceil(remaining seconds) × 10 − moves used)`. Each directional key press or on-screen direction button counts as one move, even if a wall or edge blocks it.
 
 ## Levels
 

@@ -22,7 +22,7 @@ const KEY_MOVES = {
   ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0],
   w:[0,-1], a:[-1,0], s:[0,1], d:[1,0]
 };
-let level = 1, boxes, queue, state, timeLeft, score, hazard, last;
+let level = 1, boxes, queue, state, timeLeft, score, movesUsed, hazard, last;
 
 function reset() {
   boxes = [1, 3, 5].map((y, i) => ({
@@ -38,11 +38,13 @@ function reset() {
   state = 'play';
   timeLeft = 60;
   score = 0;
+  movesUsed = 0;
   hazard = { x: 4, y: 0, dir: 1 };
 }
 
 function queueMove(dx, dy) {
   if (state !== 'play') return;
+  movesUsed++;
   const now = performance.now();
   boxes.forEach((b, i) => queue.push({ b, dx, dy, at: now + DELAYS[i] }));
 }
@@ -92,7 +94,7 @@ function update(now, dt) {
 
   if (state === 'play' && queue.length === 0 && boxes.every(b => b.x === b.gx && b.y === b.gy)) {
     state = 'win';
-    score = Math.ceil(timeLeft) * 10;
+    score = Math.max(0, Math.ceil(timeLeft) * 10 - movesUsed);
   }
   if (state === 'play' && timeLeft <= 0) state = 'lose';
 }
@@ -240,7 +242,7 @@ function draw(dt) {
     ctx.textAlign = 'center';
     ctx.fillText(state === 'win' ? 'You win! Score: ' + score : 'You lose. Press Restart', 300, 250);
   }
-  hud.textContent = `Level ${level} | Time: ${Math.max(0, Math.ceil(timeLeft))} | Score: ${score}`;
+  hud.textContent = `Level ${level} | Time: ${Math.max(0, Math.ceil(timeLeft))} | Moves: ${movesUsed} | Score: ${score}`;
 }
 
 function loop(now) {
