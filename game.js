@@ -1,7 +1,7 @@
 const ctx = document.getElementById('c').getContext('2d');
 const hud = document.getElementById('hud');
 const S = 60, COLS = 10, ROWS = 8;
-const COLORS = ['#1f77d0', '#e69500', '#7a4fc9'];
+const COLORS = ['#39a7d7', '#f2b84b', '#a78bfa'];
 const DELAYS = [0, 1000, 2000];
 let level = 1, boxes, queue, state, timeLeft, score, hazard, hazardTime, last;
 
@@ -54,28 +54,61 @@ function update(now, dt) {
 
 function draw() {
   ctx.clearRect(0, 0, 600, 480);
-  ctx.strokeStyle = '#c9d9d7';
-  for (let x = 0; x < COLS; x++)
-    for (let y = 0; y < ROWS; y++) ctx.strokeRect(x * S, y * S, S, S);
+  ctx.fillStyle = '#eef5f3';
+  ctx.fillRect(0, 0, 600, 480);
+
+  ctx.fillStyle = '#e3eeeb';
+  for (let y = 0; y < ROWS; y++)
+    for (let x = (y % 2); x < COLS; x += 2)
+      ctx.fillRect(x * S, y * S, S, S);
+
+  ctx.strokeStyle = '#bfd0cc';
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= COLS; x++) {
+    ctx.beginPath();
+    ctx.moveTo(x * S + 0.5, 0);
+    ctx.lineTo(x * S + 0.5, 480);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= ROWS; y++) {
+    ctx.beginPath();
+    ctx.moveTo(0, y * S + 0.5);
+    ctx.lineTo(600, y * S + 0.5);
+    ctx.stroke();
+  }
 
   boxes.forEach((b, i) => {
     ctx.strokeStyle = b.color;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(b.gx * S + 5, b.gy * S + 5, S - 10, S - 10);
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 5]);
+    ctx.beginPath();
+    ctx.roundRect(b.gx * S + 8, b.gy * S + 8, S - 16, S - 16, 8);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
     ctx.fillStyle = b.color;
-    ctx.fillRect(b.x * S + 10, b.y * S + 10, S - 20, S - 20);
+    ctx.beginPath();
+    ctx.roundRect(b.x * S + 9, b.y * S + 9, S - 18, S - 18, 10);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(23,63,74,0.28)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
     ctx.fillStyle = '#fff';
     ctx.font = '16px Verdana';
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.fillText(DELAYS[i] / 1000 + 's', b.x * S + S / 2, b.y * S + S / 2 + 6);
   });
 
   if (level === 2) {
-    ctx.fillStyle = '#d62839';
+    ctx.fillStyle = '#ff6b6b';
+    ctx.strokeStyle = '#8f3d46';
+    ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(hazard.x * S + S / 2, hazard.y * S + S / 2, 22, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
   }
 
   if (state === 'win' || state === 'lose') {

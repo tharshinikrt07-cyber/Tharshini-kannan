@@ -2,7 +2,7 @@ body { margin:0; background:#173f4a; color:#fff; font-family:Verdana,sans-serif;
 button { padding:10px 16px; margin:4px; font-size:16px; cursor:pointer; }
 button:focus { outline:2px solid #fff; outline-offset:2px; }
 #game-wrap { position:relative; display:inline-block; max-width:96%; }
-canvas { background:#f2f7f6; max-width:96%; border-radius:6px; }
+canvas { background:#eef5f3; max-width:96%; border-radius:10px; box-shadow:0 10px 30px rgba(9,35,42,0.18); }
 #start-screen {
   position:absolute;
   inset:0;
