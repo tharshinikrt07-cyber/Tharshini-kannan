@@ -78,7 +78,7 @@ function draw() {
     ctx.fill();
   }
 
-  if (state !== 'play') {
+  if (state === 'win' || state === 'lose') {
     ctx.fillStyle = 'rgba(23,63,74,0.85)';
     ctx.fillRect(0, 180, 600, 120);
     ctx.fillStyle = '#fff';
@@ -96,9 +96,26 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
-document.getElementById('restart').onclick = e => { reset(); e.target.blur(); };
-document.getElementById('next').onclick = e => { level = level === 1 ? 2 : 1; reset(); e.target.blur(); };
+document.getElementById('restart').onclick = e => {
+  if (state !== 'start') reset();
+  e.target.blur();
+};
+document.getElementById('next').onclick = e => {
+  if (state !== 'start') {
+    level = level === 1 ? 2 : 1;
+    reset();
+  }
+  e.target.blur();
+};
+document.getElementById('play').onclick = e => {
+  reset();
+  state = 'play';
+  last = performance.now();
+  document.getElementById('start-screen').hidden = true;
+  e.target.blur();
+};
 
 reset();
+state = 'start';
 last = performance.now();
 requestAnimationFrame(loop);

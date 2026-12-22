@@ -9,7 +9,14 @@
 <body>
 <h2>Time Offset</h2>
 <p id="hud"></p>
-<canvas id="c" width="600" height="480"></canvas>
+<div id="game-wrap">
+  <canvas id="c" width="600" height="480"></canvas>
+  <div id="start-screen">
+    <h1>Time Offset</h1>
+    <p>Move every coloured box onto a matching goal.<br>Use the arrow keys and watch each box’s delay.</p>
+    <button id="play">Play</button>
+  </div>
+</div>
 <p>Arrow keys: move. Get every box onto the goal with the same colour.</p>
 <button id="restart">Restart</button>
 <button id="next">Change level</button>

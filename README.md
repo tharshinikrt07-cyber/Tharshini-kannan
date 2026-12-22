@@ -6,6 +6,7 @@ Move every coloured box onto a matching coloured goal square.
 
 ## Controls
 
+- Select **Play** on the start screen to begin the 60-second timer.
 - Use the arrow keys to move all boxes.
 - **Restart** resets the current level.
 - **Change level** switches between levels 1 and 2.
