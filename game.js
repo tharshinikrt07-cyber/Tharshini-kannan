@@ -5,6 +5,7 @@ const resultScreen = document.getElementById('result-screen');
 const resultTitle = document.getElementById('result-title');
 const resultMessage = document.getElementById('result-message');
 const pauseButton = document.getElementById('pause');
+const muteButton = document.getElementById('mute');
 const S = 60, COLS = 10, ROWS = 8;
 const COLORS = ['#39a7d7', '#f2b84b', '#a78bfa'];
 const DELAYS = [0, 1000, 2000];
@@ -26,7 +27,56 @@ const KEY_MOVES = {
   ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0],
   w:[0,-1], a:[-1,0], s:[0,1], d:[1,0]
 };
+const MOVE_SOUND_FREQUENCIES = [440, 554.37, 659.25];
+let audioContext = null, muted = false;
 let level = 1, boxes, queue, state, timeLeft, score, movesUsed, hazard, last, pauseStartedAt;
+
+function updateMuteButton() {
+  muteButton.textContent = muted ? 'Unmute sounds' : 'Mute sounds';
+  muteButton.setAttribute('aria-pressed', String(muted));
+}
+
+function initializeAudio() {
+  if (!window.AudioContext) return;
+  if (!audioContext) audioContext = new window.AudioContext();
+  if (audioContext.state === 'suspended') {
+    audioContext.resume().catch(error => console.error('Unable to resume audio:', error));
+  }
+}
+
+function playTone(frequency, startAt, duration, type) {
+  if (muted || !audioContext) return;
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, startAt);
+  gain.gain.setValueAtTime(0.0001, startAt);
+  gain.gain.exponentialRampToValueAtTime(0.08, startAt + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+  oscillator.start(startAt);
+  oscillator.stop(startAt + duration);
+}
+
+function playMoveSound(boxIndex) {
+  if (!audioContext || muted) return;
+  playTone(MOVE_SOUND_FREQUENCIES[boxIndex], audioContext.currentTime, 0.07, 'sine');
+}
+
+function playOutcomeSound(won) {
+  if (!audioContext || muted) return;
+  const notes = won ? [523.25, 659.25, 783.99] : [392, 329.63, 261.63];
+  const startAt = audioContext.currentTime;
+  notes.forEach((note, i) => playTone(note, startAt + i * 0.14, 0.2, 'triangle'));
+}
+
+if (!window.AudioContext) {
+  muteButton.disabled = true;
+  muteButton.textContent = 'Audio unavailable';
+} else {
+  updateMuteButton();
+}
 
 function reset() {
   boxes = [1, 3, 5].map((y, i) => ({
@@ -78,8 +128,10 @@ function update(now, dt) {
     const walls = level === 1 ? LEVEL_ONE_WALLS : LEVEL_TWO_WALLS;
     const blocked = walls.some(wall => wall.x === nextX && wall.y === nextY);
     if (!blocked) {
+      const moved = nextX !== q.b.x || nextY !== q.b.y;
       q.b.x = nextX;
       q.b.y = nextY;
+      if (moved) playMoveSound(boxes.indexOf(q.b));
     }
   });
   queue = queue.filter(q => q.at > now);
@@ -94,14 +146,21 @@ function update(now, dt) {
       hazard.dir = 1;
     }
     const hazardCellY = Math.round(hazard.y);
-    if (boxes.some(b => b.x === hazard.x && b.y === hazardCellY)) state = 'lose';
+    if (boxes.some(b => b.x === hazard.x && b.y === hazardCellY)) {
+      state = 'lose';
+      playOutcomeSound(false);
+    }
   }
 
   if (state === 'play' && queue.length === 0 && boxes.every(b => b.x === b.gx && b.y === b.gy)) {
     state = 'win';
     score = Math.max(0, Math.ceil(timeLeft) * 10 - movesUsed);
+    playOutcomeSound(true);
   }
-  if (state === 'play' && timeLeft <= 0) state = 'lose';
+  if (state === 'play' && timeLeft <= 0) {
+    state = 'lose';
+    playOutcomeSound(false);
+  }
 }
 
 function renderPendingMoves() {
@@ -289,6 +348,12 @@ pauseButton.onclick = e => {
   togglePause();
   e.target.blur();
 };
+muteButton.onclick = e => {
+  muted = !muted;
+  updateMuteButton();
+  if (!muted) initializeAudio();
+  e.target.blur();
+};
 function changeLevel() {
   level = level === 1 ? 2 : 1;
   reset();
@@ -309,6 +374,7 @@ document.getElementById('result-next').onclick = e => {
   e.target.blur();
 };
 document.getElementById('play').onclick = e => {
+  initializeAudio();
   reset();
   state = 'play';
   last = performance.now();

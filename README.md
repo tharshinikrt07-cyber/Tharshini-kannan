@@ -11,6 +11,7 @@ Move every coloured box onto a matching coloured goal square.
 - **Restart** resets the current level.
 - **Change level** switches between levels 1 and 2.
 - **Pause** freezes the game; press **Resume** to continue.
+- **Mute sounds** toggles the move and game-outcome sounds.
 - The win and lose screens offer **Retry** and **Next Level** buttons.
 
 ## Movement and Delays
