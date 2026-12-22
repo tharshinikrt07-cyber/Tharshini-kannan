@@ -154,9 +154,19 @@ function draw(dt) {
     b.bx += (b.x - b.bx) * ease;
     b.by += (b.y - b.by) * ease;
 
+    const isOnGoal = b.x === b.gx && b.y === b.gy;
+    if (isOnGoal) {
+      ctx.fillStyle = b.color;
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      ctx.roundRect(b.gx * S + 8, b.gy * S + 8, S - 16, S - 16, 8);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
     ctx.strokeStyle = b.color;
-    ctx.lineWidth = 3;
-    ctx.setLineDash([8, 5]);
+    ctx.lineWidth = isOnGoal ? 5 : 3;
+    ctx.setLineDash(isOnGoal ? [] : [8, 5]);
     ctx.beginPath();
     ctx.roundRect(b.gx * S + 8, b.gy * S + 8, S - 16, S - 16, 8);
     ctx.stroke();
