@@ -7,7 +7,7 @@ Move every coloured box onto a matching coloured goal square.
 ## Controls
 
 - Select **Play** on the start screen to begin the 60-second timer.
-- Use the arrow keys to move all boxes.
+- Use the arrow keys or **W**, **A**, **S**, **D** to move all boxes.
 - **Restart** resets the current level.
 - **Change level** switches between levels 1 and 2.
 
@@ -19,7 +19,7 @@ Each box moves after a different delay:
 - Orange box: after 1 second
 - Purple box: after 2 seconds
 
-An arrow-key press queues a move for all three boxes at their respective delays. Boxes remain inside the 10-by-8 grid.
+A movement-key press queues a move for all three boxes at their respective delays. Boxes remain inside the 10-by-8 grid.
 
 ## Time and Scoring
 
