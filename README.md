@@ -28,7 +28,7 @@ You have 60 seconds to complete a level. The score is the remaining whole second
 ## Levels
 
 - **Level 1:** Use the walls to separate the delayed boxes, then guide them to their matching goal squares.
-- **Level 2:** Avoid the moving red hazard. If a box touches the hazard, you lose.
+- **Level 2:** Use the separate wall layout to route the boxes past the moving red hazard. If a box touches it, you lose.
 
 The game is won when every box is on its matching goal. The game is lost when time expires or a box touches the level 2 hazard.
 
@@ -39,3 +39,12 @@ After each move, wait for the delayed boxes to finish moving:
 1. Press **Right** four times. The lane walls leave Blue at column 2, Gold at column 3, and Purple at column 4.
 2. Press **Down** once to move each box onto its goal row.
 3. Press **Right** five times. Blue reaches its goal at column 7; the bumper walls stop Gold and Purple there.
+
+### Level 2 solution
+
+Use the hazard’s position to time the crossing:
+
+1. Press **Down** once to move the boxes into rows 2, 4, and 6, below the lane walls.
+2. Wait until the hazard reaches row 6 while moving down.
+3. Press **Right** six times, about half a second apart. The box delays stagger their crossings of column 4: Blue crosses on row 2, Gold on row 4, and Purple on row 6 while the hazard is elsewhere.
+4. Wait for the delayed moves to finish. The boxes arrive at their matching goals; the walls beyond the goals prevent overshooting.
