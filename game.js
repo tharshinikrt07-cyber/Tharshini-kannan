@@ -6,7 +6,15 @@ const DELAYS = [0, 1000, 2000];
 let level = 1, boxes, queue, state, timeLeft, score, hazard, hazardTime, last;
 
 function reset() {
-  boxes = [1, 3, 5].map((y, i) => ({ x: 1, y, gx: 7, gy: y + 1, color: COLORS[i] }));
+  boxes = [1, 3, 5].map((y, i) => ({
+    x: 1,
+    y,
+    bx: 1,
+    by: y,
+    gx: 7,
+    gy: y + 1,
+    color: COLORS[i]
+  }));
   queue = [];
   state = 'play';
   timeLeft = 60;
@@ -52,7 +60,7 @@ function update(now, dt) {
   if (state === 'play' && timeLeft <= 0) state = 'lose';
 }
 
-function draw() {
+function draw(dt) {
   ctx.clearRect(0, 0, 600, 480);
   ctx.fillStyle = '#eef5f3';
   ctx.fillRect(0, 0, 600, 480);
@@ -78,6 +86,10 @@ function draw() {
   }
 
   boxes.forEach((b, i) => {
+    const ease = 1 - Math.exp(-dt / 55);
+    b.bx += (b.x - b.bx) * ease;
+    b.by += (b.y - b.by) * ease;
+
     ctx.strokeStyle = b.color;
     ctx.lineWidth = 3;
     ctx.setLineDash([8, 5]);
@@ -88,7 +100,7 @@ function draw() {
 
     ctx.fillStyle = b.color;
     ctx.beginPath();
-    ctx.roundRect(b.x * S + 9, b.y * S + 9, S - 18, S - 18, 10);
+    ctx.roundRect(b.bx * S + 9, b.by * S + 9, S - 18, S - 18, 10);
     ctx.fill();
     ctx.strokeStyle = 'rgba(23,63,74,0.28)';
     ctx.lineWidth = 2;
@@ -98,7 +110,7 @@ function draw() {
     ctx.font = '16px Verdana';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(DELAYS[i] / 1000 + 's', b.x * S + S / 2, b.y * S + S / 2 + 6);
+    ctx.fillText(DELAYS[i] / 1000 + 's', b.bx * S + S / 2, b.by * S + S / 2 + 6);
   });
 
   if (level === 2) {
@@ -123,9 +135,10 @@ function draw() {
 }
 
 function loop(now) {
-  update(now, Math.min(now - last, 100));
+  const dt = Math.min(now - last, 100);
+  update(now, dt);
   last = now;
-  draw();
+  draw(dt);
   requestAnimationFrame(loop);
 }
 

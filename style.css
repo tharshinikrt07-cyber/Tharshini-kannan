@@ -3,6 +3,19 @@ button { padding:10px 16px; margin:4px; font-size:16px; cursor:pointer; }
 button:focus { outline:2px solid #fff; outline-offset:2px; }
 #game-wrap { position:relative; display:inline-block; max-width:96%; }
 canvas { background:#eef5f3; max-width:96%; border-radius:10px; box-shadow:0 10px 30px rgba(9,35,42,0.18); }
+.legend {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px 24px;
+  margin:12px auto 16px;
+  padding:0 12px;
+}
+.legend-item { display:inline-flex; align-items:center; gap:8px; font-size:14px; }
+.legend-swatch { width:14px; height:14px; border-radius:4px; }
+.legend-swatch.blue { background:#39a7d7; }
+.legend-swatch.gold { background:#f2b84b; }
+.legend-swatch.purple { background:#a78bfa; }
 #start-screen {
   position:absolute;
   inset:0;
