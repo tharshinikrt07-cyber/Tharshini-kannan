@@ -10,6 +10,7 @@ Move every coloured box onto a matching coloured goal square.
 - Use the arrow keys, **W**, **A**, **S**, **D**, or the on-screen direction buttons to move all boxes.
 - **Restart** resets the current level.
 - **Change level** switches between levels 1 and 2.
+- **Pause** freezes the game; press **Resume** to continue.
 - The win and lose screens offer **Retry** and **Next Level** buttons.
 
 ## Movement and Delays

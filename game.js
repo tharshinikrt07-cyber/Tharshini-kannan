@@ -4,6 +4,7 @@ const pendingArrowLists = [...document.querySelectorAll('.pending-arrows')];
 const resultScreen = document.getElementById('result-screen');
 const resultTitle = document.getElementById('result-title');
 const resultMessage = document.getElementById('result-message');
+const pauseButton = document.getElementById('pause');
 const S = 60, COLS = 10, ROWS = 8;
 const COLORS = ['#39a7d7', '#f2b84b', '#a78bfa'];
 const DELAYS = [0, 1000, 2000];
@@ -25,7 +26,7 @@ const KEY_MOVES = {
   ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0],
   w:[0,-1], a:[-1,0], s:[0,1], d:[1,0]
 };
-let level = 1, boxes, queue, state, timeLeft, score, movesUsed, hazard, last;
+let level = 1, boxes, queue, state, timeLeft, score, movesUsed, hazard, last, pauseStartedAt;
 
 function reset() {
   boxes = [1, 3, 5].map((y, i) => ({
@@ -43,6 +44,7 @@ function reset() {
   score = 0;
   movesUsed = 0;
   hazard = { x: 4, y: 0, dir: 1 };
+  pauseStartedAt = null;
 }
 
 function queueMove(dx, dy) {
@@ -104,7 +106,7 @@ function update(now, dt) {
 
 function renderPendingMoves() {
   pendingArrowLists.forEach((list, i) => {
-    const moves = state === 'play'
+    const moves = state === 'play' || state === 'paused'
       ? queue.filter(move => move.b === boxes[i]).map(move => MOVE_ARROWS[`${move.dx},${move.dy}`])
       : [];
     list.textContent = moves.length ? moves.map(([arrow]) => arrow).join(' ') : '—';
@@ -126,6 +128,19 @@ function renderResultScreen() {
     : `Moves used: ${movesUsed}. Retry or continue to the next level.`;
   if (resultTitle.textContent !== title) resultTitle.textContent = title;
   if (resultMessage.textContent !== message) resultMessage.textContent = message;
+}
+
+function togglePause() {
+  if (state === 'play') {
+    state = 'paused';
+    pauseStartedAt = performance.now();
+  } else if (state === 'paused') {
+    const pausedDuration = performance.now() - pauseStartedAt;
+    queue.forEach(move => { move.at += pausedDuration; });
+    state = 'play';
+    pauseStartedAt = null;
+    last = performance.now();
+  }
 }
 
 function draw(dt) {
@@ -250,7 +265,10 @@ function draw(dt) {
     ctx.fill();
   }
 
-  hud.textContent = `Level ${level} | Time: ${Math.max(0, Math.ceil(timeLeft))} | Moves: ${movesUsed} | Score: ${score}`;
+  const pauseStatus = state === 'paused' ? ' | Paused' : '';
+  hud.textContent = `Level ${level} | Time: ${Math.max(0, Math.ceil(timeLeft))} | Moves: ${movesUsed} | Score: ${score}${pauseStatus}`;
+  pauseButton.textContent = state === 'paused' ? 'Resume' : 'Pause';
+  pauseButton.disabled = state !== 'play' && state !== 'paused';
 }
 
 function loop(now) {
@@ -259,12 +277,16 @@ function loop(now) {
   renderPendingMoves();
   renderResultScreen();
   last = now;
-  draw(dt);
+  draw(state === 'paused' ? 0 : dt);
   requestAnimationFrame(loop);
 }
 
 document.getElementById('restart').onclick = e => {
   if (state !== 'start') reset();
+  e.target.blur();
+};
+pauseButton.onclick = e => {
+  togglePause();
   e.target.blur();
 };
 function changeLevel() {
