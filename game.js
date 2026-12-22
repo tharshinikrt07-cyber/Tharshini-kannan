@@ -10,6 +10,10 @@ const MOVE_ARROWS = {
   '-1,0': ['←', 'left'],
   '1,0': ['→', 'right']
 };
+const KEY_MOVES = {
+  ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0],
+  w:[0,-1], a:[-1,0], s:[0,1], d:[1,0]
+};
 let level = 1, boxes, queue, state, timeLeft, score, hazard, hazardTime, last;
 
 function reset() {
@@ -30,18 +34,24 @@ function reset() {
   hazardTime = 0;
 }
 
-addEventListener('keydown', e => {
-  const moves = {
-    ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0],
-    w:[0,-1], a:[-1,0], s:[0,1], d:[1,0]
-  };
-  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  const m = moves[key];
-  if (!m) return;
-  e.preventDefault();
+function queueMove(dx, dy) {
   if (state !== 'play') return;
   const now = performance.now();
-  boxes.forEach((b, i) => queue.push({ b, dx: m[0], dy: m[1], at: now + DELAYS[i] }));
+  boxes.forEach((b, i) => queue.push({ b, dx, dy, at: now + DELAYS[i] }));
+}
+
+addEventListener('keydown', e => {
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const move = KEY_MOVES[key];
+  if (!move) return;
+  e.preventDefault();
+  queueMove(move[0], move[1]);
+});
+
+document.querySelectorAll('.direction-button').forEach(button => {
+  button.addEventListener('click', () => {
+    queueMove(Number(button.dataset.dx), Number(button.dataset.dy));
+  });
 });
 
 function update(now, dt) {
@@ -175,6 +185,7 @@ document.getElementById('next').onclick = e => {
   if (state !== 'start') {
     level = level === 1 ? 2 : 1;
     reset();
+    document.getElementById('level-one-tutorial').hidden = level !== 1;
   }
   e.target.blur();
 };

@@ -36,7 +36,21 @@
   <span class="legend-item"><span class="legend-swatch gold"></span>Gold: 1s delay</span>
   <span class="legend-item"><span class="legend-swatch purple"></span>Purple: 2s delay</span>
 </aside>
-<p>Arrow keys or W, A, S, D: move. Get every box onto the goal with the same colour.</p>
+<aside id="level-one-tutorial" class="level-tutorial" aria-labelledby="tutorial-title">
+  <h3 id="tutorial-title">Level 1 quick guide</h3>
+  <ol>
+    <li>Press a direction to move all three boxes.</li>
+    <li>Watch for each colour’s delay: 0, 1, or 2 seconds.</li>
+    <li>Guide every box to its matching outlined goal.</li>
+  </ol>
+</aside>
+<div class="direction-controls" role="group" aria-label="On-screen movement controls">
+  <button type="button" class="direction-button direction-up" data-dx="0" data-dy="-1" aria-label="Move up">↑</button>
+  <button type="button" class="direction-button direction-left" data-dx="-1" data-dy="0" aria-label="Move left">←</button>
+  <button type="button" class="direction-button direction-down" data-dx="0" data-dy="1" aria-label="Move down">↓</button>
+  <button type="button" class="direction-button direction-right" data-dx="1" data-dy="0" aria-label="Move right">→</button>
+</div>
+<p>Arrow keys, W, A, S, D, or on-screen buttons: move. Get every box onto the goal with the same colour.</p>
 <button id="restart">Restart</button>
 <button id="next">Change level</button>
 <script src="game.js"></script>
