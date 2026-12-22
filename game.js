@@ -331,7 +331,7 @@ function draw(dt) {
 }
 
 function loop(now) {
-  const dt = Math.min(now - last, 100);
+  const dt = Math.max(0, Math.min(now - last, 100));
   update(now, dt);
   renderPendingMoves();
   renderResultScreen();

@@ -1,5 +1,17 @@
 # Time Offset
 
+## Run the game
+
+Keep `index.html`, `style.css`, and `game.js` together in the same folder, then open `index.html` in a modern browser. No build step or dependencies are required.
+
+If your browser restricts local files, run a local server from the game folder with Python 3:
+
+```powershell
+py -m http.server 8000
+```
+
+Then open `http://localhost:8000/` in your browser.
+
 ## Objective
 
 Move every coloured box onto a matching coloured goal square.
@@ -8,18 +20,17 @@ Move every coloured box onto a matching coloured goal square.
 
 - Select **Play** on the start screen to begin the 60-second timer.
 - Use the arrow keys, **W**, **A**, **S**, **D**, or the on-screen direction buttons to move all boxes.
-- **Restart** resets the current level.
-- **Change level** switches between levels 1 and 2.
-- **Pause** freezes the game; press **Resume** to continue.
-- **Mute sounds** toggles the move and game-outcome sounds.
-- The win and lose screens offer **Retry** and **Next Level** buttons.
+- **Pause** freezes the timer, hazard, and queued moves; press **Resume** to continue.
+- **Restart** resets the current level. The win and lose screens also offer **Retry**.
+- **Change level** or **Next Level** switches between levels 1 and 2.
+- **Mute sounds** toggles the move, win, and lose sounds.
 
 ## Movement and Delays
 
 Each box moves after a different delay:
 
 - Blue box: immediately
-- Orange box: after 1 second
+- Gold box: after 1 second
 - Purple box: after 2 seconds
 
 A movement-key press queues a move for all three boxes at their respective delays. Boxes remain inside the 10-by-8 grid.
@@ -48,6 +59,6 @@ After each move, wait for the delayed boxes to finish moving:
 Use the hazard’s position to time the crossing:
 
 1. Press **Down** once to move the boxes into rows 2, 4, and 6, below the lane walls.
-2. Wait until the hazard reaches row 6 while moving down.
+2. Wait about four seconds, until the hazard reaches row 5 while moving down.
 3. Press **Right** six times, about half a second apart. The box delays stagger their crossings of column 4: Blue crosses on row 2, Gold on row 4, and Purple on row 6 while the hazard is elsewhere.
 4. Wait for the delayed moves to finish. The boxes arrive at their matching goals; the walls beyond the goals prevent overshooting.
