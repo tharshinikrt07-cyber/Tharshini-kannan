@@ -22,7 +22,7 @@ const KEY_MOVES = {
   ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0],
   w:[0,-1], a:[-1,0], s:[0,1], d:[1,0]
 };
-let level = 1, boxes, queue, state, timeLeft, score, hazard, hazardTime, last;
+let level = 1, boxes, queue, state, timeLeft, score, hazard, last;
 
 function reset() {
   boxes = [1, 3, 5].map((y, i) => ({
@@ -39,7 +39,6 @@ function reset() {
   timeLeft = 60;
   score = 0;
   hazard = { x: 4, y: 0, dir: 1 };
-  hazardTime = 0;
 }
 
 function queueMove(dx, dy) {
@@ -79,13 +78,16 @@ function update(now, dt) {
   queue = queue.filter(q => q.at > now);
 
   if (level === 2) {
-    hazardTime += dt;
-    if (hazardTime > 800) {
-      hazardTime = 0;
-      hazard.y += hazard.dir;
-      if (hazard.y === 0 || hazard.y === ROWS - 1) hazard.dir *= -1;
+    hazard.y += hazard.dir * dt / 800;
+    if (hazard.y >= ROWS - 1) {
+      hazard.y = ROWS - 1;
+      hazard.dir = -1;
+    } else if (hazard.y <= 0) {
+      hazard.y = 0;
+      hazard.dir = 1;
     }
-    if (boxes.some(b => b.x === hazard.x && b.y === hazard.y)) state = 'lose';
+    const hazardCellY = Math.round(hazard.y);
+    if (boxes.some(b => b.x === hazard.x && b.y === hazardCellY)) state = 'lose';
   }
 
   if (state === 'play' && queue.length === 0 && boxes.every(b => b.x === b.gx && b.y === b.gy)) {
@@ -153,6 +155,26 @@ function draw(dt) {
     ctx.stroke();
   });
 
+  if (level === 2) {
+    const pathX = hazard.x * S + S / 2;
+    ctx.strokeStyle = 'rgba(143,61,70,0.18)';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(pathX, S / 2);
+    ctx.lineTo(pathX, (ROWS - 0.5) * S);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(143,61,70,0.3)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 9]);
+    ctx.beginPath();
+    ctx.moveTo(pathX, S / 2);
+    ctx.lineTo(pathX, (ROWS - 0.5) * S);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineCap = 'butt';
+  }
+
   boxes.forEach((b, i) => {
     const ease = 1 - Math.exp(-dt / 55);
     b.bx += (b.x - b.bx) * ease;
@@ -192,13 +214,22 @@ function draw(dt) {
   });
 
   if (level === 2) {
+    const hazardX = hazard.x * S + S / 2;
+    const hazardY = hazard.y * S + S / 2;
+    ctx.shadowColor = 'rgba(143,61,70,0.55)';
+    ctx.shadowBlur = 12;
     ctx.fillStyle = '#ff6b6b';
     ctx.strokeStyle = '#8f3d46';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(hazard.x * S + S / 2, hazard.y * S + S / 2, 22, 0, Math.PI * 2);
+    ctx.arc(hazardX, hazardY, 20, 0, Math.PI * 2);
     ctx.fill();
+    ctx.shadowBlur = 0;
     ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.beginPath();
+    ctx.arc(hazardX - 6, hazardY - 6, 4, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   if (state === 'win' || state === 'lose') {
