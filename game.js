@@ -4,6 +4,10 @@ const pendingArrowLists = [...document.querySelectorAll('.pending-arrows')];
 const S = 60, COLS = 10, ROWS = 8;
 const COLORS = ['#39a7d7', '#f2b84b', '#a78bfa'];
 const DELAYS = [0, 1000, 2000];
+const LEVEL_ONE_WALLS = [
+  { x: 3, y: 1 }, { x: 4, y: 3 }, { x: 5, y: 5 },
+  { x: 8, y: 4 }, { x: 8, y: 6 }
+];
 const MOVE_ARROWS = {
   '0,-1': ['↑', 'up'],
   '0,1': ['↓', 'down'],
@@ -59,8 +63,13 @@ function update(now, dt) {
   timeLeft -= dt / 1000;
 
   queue.filter(q => q.at <= now).forEach(q => {
-    q.b.x = Math.max(0, Math.min(COLS - 1, q.b.x + q.dx));
-    q.b.y = Math.max(0, Math.min(ROWS - 1, q.b.y + q.dy));
+    const nextX = Math.max(0, Math.min(COLS - 1, q.b.x + q.dx));
+    const nextY = Math.max(0, Math.min(ROWS - 1, q.b.y + q.dy));
+    const blocked = level === 1 && LEVEL_ONE_WALLS.some(wall => wall.x === nextX && wall.y === nextY);
+    if (!blocked) {
+      q.b.x = nextX;
+      q.b.y = nextY;
+    }
   });
   queue = queue.filter(q => q.at > now);
 
@@ -117,6 +126,27 @@ function draw(dt) {
     ctx.moveTo(0, y * S + 0.5);
     ctx.lineTo(600, y * S + 0.5);
     ctx.stroke();
+  }
+
+  if (level === 1) {
+    LEVEL_ONE_WALLS.forEach(wall => {
+      const x = wall.x * S + 7, y = wall.y * S + 7;
+      ctx.fillStyle = '#42656c';
+      ctx.strokeStyle = '#789397';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, S - 14, S - 14, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(238,245,243,0.28)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x + 8, y + 18);
+      ctx.lineTo(x + S - 22, y + 18);
+      ctx.moveTo(x + 8, y + 34);
+      ctx.lineTo(x + S - 22, y + 34);
+      ctx.stroke();
+    });
   }
 
   boxes.forEach((b, i) => {
