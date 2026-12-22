@@ -76,7 +76,7 @@ canvas { background:#eef5f3; max-width:96%; border-radius:10px; box-shadow:0 10p
 .direction-left { grid-column:1; grid-row:2; }
 .direction-down { grid-column:2; grid-row:2; }
 .direction-right { grid-column:3; grid-row:2; }
-#start-screen {
+#start-screen, #result-screen {
   position:absolute;
   inset:0;
   display:flex;
@@ -87,6 +87,7 @@ canvas { background:#eef5f3; max-width:96%; border-radius:10px; box-shadow:0 10p
   background:#173f4a;
   box-shadow:0 0 0 2px #173f4a;
 }
-#start-screen h1 { margin:0 0 12px; }
-#start-screen p { max-width:480px; line-height:1.5; }
-#start-screen[hidden] { display:none; }
+#start-screen h1, #result-screen h1 { margin:0 0 12px; }
+#start-screen p, #result-screen p { max-width:480px; line-height:1.5; }
+#start-screen[hidden], #result-screen[hidden] { display:none; }
+.result-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; }

@@ -16,6 +16,14 @@
     <p>Move every coloured box onto a matching goal.<br>Use the arrow keys or W, A, S, D and watch each box’s delay.</p>
     <button id="play">Play</button>
   </div>
+  <div id="result-screen" aria-labelledby="result-title" aria-live="polite" hidden>
+    <h1 id="result-title"></h1>
+    <p id="result-message"></p>
+    <div class="result-actions">
+      <button type="button" id="retry">Retry</button>
+      <button type="button" id="result-next">Next Level</button>
+    </div>
+  </div>
 </div>
 <div class="pending-moves" role="group" aria-label="Pending moves by box">
   <span class="pending-box blue">

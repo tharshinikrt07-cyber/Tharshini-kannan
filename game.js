@@ -1,6 +1,9 @@
 const ctx = document.getElementById('c').getContext('2d');
 const hud = document.getElementById('hud');
 const pendingArrowLists = [...document.querySelectorAll('.pending-arrows')];
+const resultScreen = document.getElementById('result-screen');
+const resultTitle = document.getElementById('result-title');
+const resultMessage = document.getElementById('result-message');
 const S = 60, COLS = 10, ROWS = 8;
 const COLORS = ['#39a7d7', '#f2b84b', '#a78bfa'];
 const DELAYS = [0, 1000, 2000];
@@ -110,6 +113,19 @@ function renderPendingMoves() {
       moves.length ? `Pending moves: ${moves.map(([, direction]) => direction).join(', ')}` : 'No pending moves'
     );
   });
+}
+
+function renderResultScreen() {
+  const finished = state === 'win' || state === 'lose';
+  resultScreen.hidden = !finished;
+  if (!finished) return;
+
+  const title = state === 'win' ? 'Level complete!' : 'Level over';
+  const message = state === 'win'
+    ? `Score: ${score} | Moves: ${movesUsed}`
+    : `Moves used: ${movesUsed}. Retry or continue to the next level.`;
+  if (resultTitle.textContent !== title) resultTitle.textContent = title;
+  if (resultMessage.textContent !== message) resultMessage.textContent = message;
 }
 
 function draw(dt) {
@@ -234,14 +250,6 @@ function draw(dt) {
     ctx.fill();
   }
 
-  if (state === 'win' || state === 'lose') {
-    ctx.fillStyle = 'rgba(23,63,74,0.85)';
-    ctx.fillRect(0, 180, 600, 120);
-    ctx.fillStyle = '#fff';
-    ctx.font = '32px Verdana';
-    ctx.textAlign = 'center';
-    ctx.fillText(state === 'win' ? 'You win! Score: ' + score : 'You lose. Press Restart', 300, 250);
-  }
   hud.textContent = `Level ${level} | Time: ${Math.max(0, Math.ceil(timeLeft))} | Moves: ${movesUsed} | Score: ${score}`;
 }
 
@@ -249,6 +257,7 @@ function loop(now) {
   const dt = Math.min(now - last, 100);
   update(now, dt);
   renderPendingMoves();
+  renderResultScreen();
   last = now;
   draw(dt);
   requestAnimationFrame(loop);
@@ -258,13 +267,23 @@ document.getElementById('restart').onclick = e => {
   if (state !== 'start') reset();
   e.target.blur();
 };
+function changeLevel() {
+  level = level === 1 ? 2 : 1;
+  reset();
+  document.getElementById('level-one-tutorial').hidden = level !== 1;
+  document.getElementById('level-two-tutorial').hidden = level !== 2;
+}
+
 document.getElementById('next').onclick = e => {
-  if (state !== 'start') {
-    level = level === 1 ? 2 : 1;
-    reset();
-    document.getElementById('level-one-tutorial').hidden = level !== 1;
-    document.getElementById('level-two-tutorial').hidden = level !== 2;
-  }
+  if (state !== 'start') changeLevel();
+  e.target.blur();
+};
+document.getElementById('retry').onclick = e => {
+  reset();
+  e.target.blur();
+};
+document.getElementById('result-next').onclick = e => {
+  changeLevel();
   e.target.blur();
 };
 document.getElementById('play').onclick = e => {
