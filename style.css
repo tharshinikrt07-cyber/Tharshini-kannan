@@ -3,6 +3,28 @@ button { padding:10px 16px; margin:4px; font-size:16px; cursor:pointer; }
 button:focus { outline:2px solid #fff; outline-offset:2px; }
 #game-wrap { position:relative; display:inline-block; max-width:96%; }
 canvas { background:#eef5f3; max-width:96%; border-radius:10px; box-shadow:0 10px 30px rgba(9,35,42,0.18); }
+.pending-moves {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:12px auto 0;
+  padding:0 12px;
+}
+.pending-box {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  min-height:32px;
+  padding:4px 10px;
+  border-radius:6px;
+  background:rgba(255,255,255,0.1);
+}
+.pending-name { font-size:12px; font-weight:bold; }
+.pending-box.blue .pending-name { color:#39a7d7; }
+.pending-box.gold .pending-name { color:#f2b84b; }
+.pending-box.purple .pending-name { color:#a78bfa; }
+.pending-arrows { font-size:19px; line-height:1; }
 .legend {
   display:flex;
   justify-content:center;

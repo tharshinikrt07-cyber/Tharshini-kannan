@@ -1,8 +1,15 @@
 const ctx = document.getElementById('c').getContext('2d');
 const hud = document.getElementById('hud');
+const pendingArrowLists = [...document.querySelectorAll('.pending-arrows')];
 const S = 60, COLS = 10, ROWS = 8;
 const COLORS = ['#39a7d7', '#f2b84b', '#a78bfa'];
 const DELAYS = [0, 1000, 2000];
+const MOVE_ARROWS = {
+  '0,-1': ['↑', 'up'],
+  '0,1': ['↓', 'down'],
+  '-1,0': ['←', 'left'],
+  '1,0': ['→', 'right']
+};
 let level = 1, boxes, queue, state, timeLeft, score, hazard, hazardTime, last;
 
 function reset() {
@@ -58,6 +65,19 @@ function update(now, dt) {
     score = Math.ceil(timeLeft) * 10;
   }
   if (state === 'play' && timeLeft <= 0) state = 'lose';
+}
+
+function renderPendingMoves() {
+  pendingArrowLists.forEach((list, i) => {
+    const moves = state === 'play'
+      ? queue.filter(move => move.b === boxes[i]).map(move => MOVE_ARROWS[`${move.dx},${move.dy}`])
+      : [];
+    list.textContent = moves.length ? moves.map(([arrow]) => arrow).join(' ') : '—';
+    list.setAttribute(
+      'aria-label',
+      moves.length ? `Pending moves: ${moves.map(([, direction]) => direction).join(', ')}` : 'No pending moves'
+    );
+  });
 }
 
 function draw(dt) {
@@ -137,6 +157,7 @@ function draw(dt) {
 function loop(now) {
   const dt = Math.min(now - last, 100);
   update(now, dt);
+  renderPendingMoves();
   last = now;
   draw(dt);
   requestAnimationFrame(loop);
